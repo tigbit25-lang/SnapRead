@@ -1,0 +1,14 @@
+# Visual Studio / .NET build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.tmp
+
+# Local user reading history, settings, logs, and backups
+Data/
+
+# Personal restored novel files
+Restored/

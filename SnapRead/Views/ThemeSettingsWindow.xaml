@@ -1,0 +1,141 @@
+<Window x:Class="SnapRead.Views.ThemeSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="테마 수동 설정"
+        Icon="pack://application:,,,/SnapRead;component/Assets/app.ico"
+        Width="480" Height="620"
+        MinWidth="440" MinHeight="560"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Preset Selector -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="편집할 프리셋:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
+            <ComboBox x:Name="PresetSelector" Padding="8,4" SelectionChanged="PresetSelector_SelectionChanged"/>
+        </DockPanel>
+
+        <!-- Main Scrollable Settings -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,6,0">
+                <!-- Live Preview Box -->
+                <Border x:Name="PreviewBorder"
+                        BorderBrush="#888888"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Height="110"
+                        Padding="14,10"
+                        Margin="0,0,0,12"
+                        ClipToBounds="True">
+                    <TextBlock x:Name="PreviewTextBlock"
+                               Text="제1장 바람이 부는 언덕&#x0a;맑은 하늘 아래 펼쳐진 문장을 편안하게 읽을 수 있습니다. 가나다라마바사 12345"
+                               TextWrapping="Wrap"
+                               LineStackingStrategy="BlockLineHeight"/>
+                </Border>
+
+                <!-- Quick Curated Palettes -->
+                <TextBlock Text="빠른 색상 팔레트" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6"/>
+                <WrapPanel x:Name="QuickPalettePanel" Margin="0,0,0,12">
+                    <Button Content="미색 종이" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#F5F1E6|#2B2620|#EAE3D2|#D6CCB8|#6E655A"/>
+                    <Button Content="순백 주간" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#FFFFFF|#1E1E1E|#F3F3F3|#DCDCDC|#666666"/>
+                    <Button Content="세피아" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#EFE3C8|#3E2F1C|#E4D5B3|#CBB891|#756046"/>
+                    <Button Content="눈보호 그린" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#E6F0E4|#1F3322|#D7E6D4|#B8CEB4|#536D56"/>
+                    <Button Content="다크 슬레이트" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#1B1D21|#D6D9DF|#23262C|#343942|#8C93A0"/>
+                    <Button Content="미드나잇 블루" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#121A26|#D4DFEE|#1A2433|#2B3A4F|#8497B0"/>
+                    <Button Content="OLED 블랙" Padding="8,4" Margin="0,0,6,6" Click="QuickPalette_Click" Tag="#0D0D0D|#F2F2F2|#181818|#333333|#9E9E9E"/>
+                </WrapPanel>
+
+                <!-- Custom Color Pickers -->
+                <TextBlock Text="색상 직접 지정" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="105"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Background Color -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="배경색" VerticalAlignment="Center" Margin="0,4"/>
+                    <Border x:Name="BgColorSwatch" Grid.Row="0" Grid.Column="1" Width="26" Height="22" CornerRadius="3" BorderBrush="#888" BorderThickness="1" Cursor="Hand" MouseLeftButtonDown="PickBgColor_Click"/>
+                    <TextBox x:Name="BgHexBox" Grid.Row="0" Grid.Column="2" Padding="6,3" Margin="4,3" TextChanged="ColorHexBox_TextChanged"/>
+                    <Button Grid.Row="0" Grid.Column="3" Content="색상 선택" Padding="8,3" Margin="4,3,0,3" Click="PickBgColor_Click"/>
+
+                    <!-- Foreground Color -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="글자색" VerticalAlignment="Center" Margin="0,4"/>
+                    <Border x:Name="FgColorSwatch" Grid.Row="1" Grid.Column="1" Width="26" Height="22" CornerRadius="3" BorderBrush="#888" BorderThickness="1" Cursor="Hand" MouseLeftButtonDown="PickFgColor_Click"/>
+                    <TextBox x:Name="FgHexBox" Grid.Row="1" Grid.Column="2" Padding="6,3" Margin="4,3" TextChanged="ColorHexBox_TextChanged"/>
+                    <Button Grid.Row="1" Grid.Column="3" Content="색상 선택" Padding="8,3" Margin="4,3,0,3" Click="PickFgColor_Click"/>
+
+                    <!-- Panel Color -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="툴바/패널색" VerticalAlignment="Center" Margin="0,4"/>
+                    <Border x:Name="PanelColorSwatch" Grid.Row="2" Grid.Column="1" Width="26" Height="22" CornerRadius="3" BorderBrush="#888" BorderThickness="1" Cursor="Hand" MouseLeftButtonDown="PickPanelColor_Click"/>
+                    <TextBox x:Name="PanelHexBox" Grid.Row="2" Grid.Column="2" Padding="6,3" Margin="4,3" TextChanged="ColorHexBox_TextChanged"/>
+                    <Button Grid.Row="2" Grid.Column="3" Content="색상 선택" Padding="8,3" Margin="4,3,0,3" Click="PickPanelColor_Click"/>
+                </Grid>
+
+                <!-- Typography & Spacing -->
+                <TextBlock Text="글꼴 및 여백" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="105"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Font Family -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="글꼴" VerticalAlignment="Center" Margin="0,5"/>
+                    <ComboBox x:Name="FontFamilyCombo" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Padding="6,4" Margin="0,4" IsEditable="True" SelectionChanged="Typography_Changed"/>
+
+                    <!-- Font Size -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="글자 크기" VerticalAlignment="Center" Margin="0,5"/>
+                    <Slider x:Name="FontSizeSlider" Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="42" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4" ValueChanged="Typography_Changed"/>
+                    <TextBlock x:Name="FontSizeValueText" Grid.Row="1" Grid.Column="2" Text="17pt" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Line Height Ratio -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="줄 간격" VerticalAlignment="Center" Margin="0,5"/>
+                    <Slider x:Name="LineHeightSlider" Grid.Row="2" Grid.Column="1" Minimum="1.2" Maximum="2.6" TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4" ValueChanged="Typography_Changed"/>
+                    <TextBlock x:Name="LineHeightValueText" Grid.Row="2" Grid.Column="2" Text="1.75x" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Horizontal Padding -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="좌우 여백" VerticalAlignment="Center" Margin="0,5"/>
+                    <Slider x:Name="PaddingHSlider" Grid.Row="3" Grid.Column="1" Minimum="12" Maximum="120" TickFrequency="4" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4" ValueChanged="Typography_Changed"/>
+                    <TextBlock x:Name="PaddingHValueText" Grid.Row="3" Grid.Column="2" Text="48px" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Vertical Padding -->
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="상하 여백" VerticalAlignment="Center" Margin="0,5"/>
+                    <Slider x:Name="PaddingVSlider" Grid.Row="4" Grid.Column="1" Minimum="12" Maximum="80" TickFrequency="4" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4" ValueChanged="Typography_Changed"/>
+                    <TextBlock x:Name="PaddingVValueText" Grid.Row="4" Grid.Column="2" Text="36px" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Action Buttons -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button x:Name="ResetDefaultButton" DockPanel.Dock="Left" Content="기본값 복원" Padding="12,6" Click="ResetDefaultButton_Click"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Content="취소" Padding="16,6" Margin="0,0,8,0" Click="CancelButton_Click"/>
+                <Button x:Name="SaveButton" Content="저장" Padding="18,6" FontWeight="SemiBold" IsDefault="True" Click="SaveButton_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

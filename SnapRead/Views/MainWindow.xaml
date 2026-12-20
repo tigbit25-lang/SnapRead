@@ -1,0 +1,265 @@
+<Window x:Class="SnapRead.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SnapRead"
+        Icon="pack://application:,,,/SnapRead;component/Assets/app.ico"
+        Width="1200" Height="850"
+        MinWidth="480" MinHeight="320"
+        AllowDrop="True"
+        PreviewDragOver="Window_PreviewDragOver"
+        Drop="Window_Drop"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewMouseWheel="Window_PreviewMouseWheel"
+        Loaded="Window_Loaded"
+        SizeChanged="Window_SizeChanged"
+        LocationChanged="Window_LocationChanged"
+        StateChanged="Window_StateChanged"
+        Closing="Window_Closing"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar (Hidden in F11 Fullscreen) -->
+        <Border x:Name="TopToolbar"
+                Grid.Row="0"
+                BorderThickness="0,0,0,1"
+                Padding="10,6">
+            <DockPanel LastChildFill="True">
+                <!-- Left group: Library & File & Recent & Encoding & Layout -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ToggleLibraryButton" Content="폴더 목록" Style="{StaticResource ToolbarButtonStyle}" ToolTip="폴더 목록 팝업 열기/닫기 (Ctrl+L)" Click="ToggleLibraryButton_Click"/>
+                    <Button x:Name="SelectFolderButton" Content="폴더 지정" Style="{StaticResource ToolbarButtonStyle}" ToolTip="텍스트 파일이 있는 폴더 지정" Click="SelectFolderButton_Click"/>
+                    <Button x:Name="OpenFileButton" Content="파일 열기" Style="{StaticResource ToolbarButtonStyle}" ToolTip="새 탭으로 파일 열기 (Ctrl+O)" Click="OpenFileButton_Click"/>
+                    <Button x:Name="RecentBooksButton" Content="최근 책 ▾" Style="{StaticResource ToolbarButtonStyle}" ToolTip="최근 읽은 책 (최대 20개)" Click="RecentBooksButton_Click">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="RecentBooksMenu"/>
+                        </Button.ContextMenu>
+                    </Button>
+
+                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+
+                    <Button x:Name="EncodingToggleButton" Content="인코딩: UTF-8" Style="{StaticResource ToolbarButtonStyle}" ToolTip="클릭하여 UTF-8 / CP949 즉시 전환" Click="EncodingToggleButton_Click"/>
+                    <Button x:Name="ColumnModeButton" Content="보기: 자동" Style="{StaticResource ToolbarButtonStyle}" ToolTip="가로 1000px 이상 자동 2단 / 수동 1단·2단 전환" Click="ColumnModeButton_Click"/>
+
+                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+
+                    <Button x:Name="Preset1Button" Content="F1" Style="{StaticResource ToolbarButtonStyle}" ToolTip="미색 주간 (F1)" Click="PresetButton_Click" Tag="0"/>
+                    <Button x:Name="Preset2Button" Content="F2" Style="{StaticResource ToolbarButtonStyle}" ToolTip="다크 야간 (F2)" Click="PresetButton_Click" Tag="1"/>
+                    <Button x:Name="Preset3Button" Content="F3" Style="{StaticResource ToolbarButtonStyle}" ToolTip="고대비 큰글씨 (F3)" Click="PresetButton_Click" Tag="2"/>
+                    <Button x:Name="ThemeSettingsButton" Content="테마 설정" Style="{StaticResource ToolbarButtonStyle}" ToolTip="배경색·글자색·글꼴·여백 수동 지정 (Ctrl+,)" Click="ThemeSettingsButton_Click"/>
+                </StackPanel>
+
+                <!-- Right group: Filters & Tools -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <CheckBox x:Name="CompressBlankLinesCheck"
+                              Content="빈 줄 압축"
+                              VerticalAlignment="Center"
+                              Margin="6,0"
+                              FontSize="12"
+                              ToolTip="화면에서만 2줄 이상 연속된 빈 줄(공백 전용 줄 포함)을 1줄로 표시 (원본 파일은 변경되지 않음)"
+                              Checked="FilterCheck_Changed"
+                              Unchecked="FilterCheck_Changed"/>
+                    <CheckBox x:Name="AutoIndentCheck"
+                              Content="첫 줄 들여쓰기"
+                              VerticalAlignment="Center"
+                              Margin="6,0"
+                              FontSize="12"
+                              Checked="FilterCheck_Changed"
+                              Unchecked="FilterCheck_Changed"/>
+                    <CheckBox x:Name="LoadInMemoryCheck"
+                              Content="메모리 로드"
+                              VerticalAlignment="Center"
+                              Margin="6,0"
+                              FontSize="12"
+                              ToolTip="파일 전체를 메모리에 올려 HDD 절전 모드 대기 후에도 렉 없이 즉시 읽습니다 (최대 512MB)"
+                              Checked="LoadInMemoryCheck_Changed"
+                              Unchecked="LoadInMemoryCheck_Changed"/>
+
+                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+
+                    <Button x:Name="TocButton" Content="목차" Style="{StaticResource ToolbarButtonStyle}" ToolTip="목차 보기 (Ctrl+T)" Click="TocButton_Click"/>
+                    <Button x:Name="SearchButton" Content="검색" Style="{StaticResource ToolbarButtonStyle}" ToolTip="본문 검색 (Ctrl+F)" Click="SearchButton_Click"/>
+                    <Button x:Name="FullscreenButton" Content="전체화면" Style="{StaticResource ToolbarButtonStyle}" ToolTip="몰입형 전체화면 (F11 / Esc)" Click="FullscreenButton_Click"/>
+                    <Button x:Name="HelpButton" Content="?" Style="{StaticResource ToolbarButtonStyle}" FontWeight="Bold" ToolTip="간단 설명서 (Ctrl+H)" Click="HelpButton_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Body: Tabbed Reading Area -->
+        <Grid x:Name="ContentBodyGrid" Grid.Row="1">
+            <!-- Tab Strip + Main Reading Canvas -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Multi-Document Reading Tab Strip (Hidden when 0 tabs or F11 Fullscreen) -->
+                <Border x:Name="TabStripBorder"
+                        Grid.Row="0"
+                        BorderThickness="0,0,0,1"
+                        Padding="6,4,6,0"
+                        Visibility="Collapsed">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="TabStripItemsControl">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding TabBackground}"
+                                            BorderBrush="{Binding TabBorderBrush}"
+                                            BorderThickness="1,1,1,0"
+                                            CornerRadius="5,5,0,0"
+                                            Margin="0,0,4,0"
+                                            Padding="10,5,6,5"
+                                            Cursor="Hand"
+                                            ToolTip="{Binding FilePath}"
+                                            MouseLeftButtonDown="TabItem_MouseLeftButtonDown"
+                                            PreviewMouseDown="TabItem_PreviewMouseDown">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="탭 닫기 (Ctrl+W)" Click="TabContextClose_Click"/>
+                                                <MenuItem Header="다른 탭 모두 닫기" Click="TabContextCloseOthers_Click"/>
+                                                <MenuItem Header="모든 탭 닫기" Click="TabContextCloseAll_Click"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}"
+                                                       Foreground="{Binding TabForeground}"
+                                                       FontWeight="{Binding TitleWeight}"
+                                                       FontSize="12"
+                                                       MaxWidth="180"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center"/>
+                                            <Button Content="×"
+                                                    Foreground="{Binding TabForeground}"
+                                                    FontSize="13"
+                                                    FontWeight="Bold"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Padding="4,0"
+                                                    Margin="6,0,0,0"
+                                                    Cursor="Hand"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="탭 닫기"
+                                                    Click="TabCloseButton_Click"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Main Reading Area -->
+                <Border x:Name="ReadingContainer"
+                        Grid.Row="1"
+                        Padding="48,36"
+                        ClipToBounds="True"
+                        SizeChanged="ReadingContainer_SizeChanged">
+                    <Grid x:Name="ReadingHostGrid">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="LeftColumnDef" Width="*"/>
+                            <ColumnDefinition x:Name="DividerColumnDef" Width="0"/>
+                            <ColumnDefinition x:Name="RightColumnDef" Width="0"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="LeftTextBlock"
+                                   Grid.Column="0"
+                                   TextWrapping="Wrap"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Stretch"/>
+
+                        <Border x:Name="CenterSpineDivider"
+                                Grid.Column="1"
+                                Width="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Stretch"
+                                Visibility="Collapsed"
+                                Opacity="0.45"/>
+
+                        <TextBlock x:Name="RightTextBlock"
+                                   Grid.Column="2"
+                                   TextWrapping="Wrap"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Stretch"
+                                   Visibility="Collapsed"/>
+
+                        <!-- Empty / Welcome Overlay -->
+                        <StackPanel x:Name="WelcomePanel"
+                                    Grid.ColumnSpan="3"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="Visible">
+                            <TextBlock Text="SnapRead"
+                                       FontSize="28"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,10"/>
+                            <TextBlock x:Name="WelcomeSubText"
+                                       Text="상단 [폴더 지정] 또는 [폴더 목록]으로 파일을 불러오거나, .txt 파일을 끌어다 놓으세요."
+                                       FontSize="14"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,18"/>
+                            <TextBlock x:Name="WelcomeShortcutsText"
+                                       Text="Space / Enter / → : 다음 페이지   |   Shift+Space / ← : 이전 페이지   |   ↑ / ↓ : 1줄 이동&#x0a;Ctrl+Tab : 탭 전환   |   Ctrl+W : 탭 닫기   |   Ctrl+L : 폴더 목록   |   F1~F3 : 프리셋   |   F11 : 전체화면"
+                                       FontSize="12"
+                                       TextAlignment="Center"
+                                       LineHeight="22"
+                                       HorizontalAlignment="Center"
+                                       Opacity="0.75"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Status Bar (Hidden in F11 Fullscreen) -->
+        <Border x:Name="BottomStatusBar"
+                Grid.Row="2"
+                BorderThickness="0,1,0,0"
+                Padding="12,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" MaxWidth="360">
+                    <TextBlock x:Name="BookTitleStatus" Text="파일 없음" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ToastStatusText" Text="" FontSize="12" Margin="12,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Slider x:Name="ProgressSlider"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="1000"
+                        Value="0"
+                        Margin="18,0"
+                        VerticalAlignment="Center"
+                        IsMoveToPointEnabled="True"
+                        PreviewMouseLeftButtonDown="ProgressSlider_PreviewMouseLeftButtonDown"
+                        PreviewMouseLeftButtonUp="ProgressSlider_PreviewMouseLeftButtonUp"
+                        ValueChanged="ProgressSlider_ValueChanged"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="PageProgressStatus" Text="0 / 0 (0.0%)" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FontSizeStatus" Text="  |  17pt" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

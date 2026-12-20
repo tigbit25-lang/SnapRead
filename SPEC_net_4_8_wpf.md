@@ -1,6 +1,6 @@
 # SnapRead 개발 설계서 (C# .NET Framework 4.8 WPF)
 
-> **최종 갱신일:** 2026-12-10 (SnapRead 리브랜딩, 이전 페이지 LRU 메모리 캐시, 폴더 목록 팝업 창, 속도 최적화 및 예외 처리 보강 완료)
+> **최종 갱신일:** 2026-12-20 (SnapRead 리브랜딩, 이전 페이지 LRU 캐시, 폴더 목록 팝업, 화면 전용 빈 줄 압축, 비동기 메모리 로드 옵션 반영)
 
 ## 1. 프로젝트 개요
 * **목표:** Windows 로컬 환경에서 수십~수백 MB의 대용량 텍스트(`.txt`) 파일을 지연 없이 즉시 열고, 종이책처럼 쾌적하게 읽을 수 있는 초경량 1인 전용 데스크톱 뷰어 구축
@@ -30,8 +30,10 @@
 
 ```text
 SnapRead/
+├── README.md                           # GitHub 저장소 소개 및 빠른 빌드/테스트 안내
 ├── SPEC_net_4_8_wpf.md                 # 개발 설계서 (본 문서)
 ├── USER_MANUAL.md                      # 사용자 매뉴얼
+├── BLOG_SERIES.md                      # 개발기 블로그 4회 연재 초안
 ├── SnapRead/
 │   ├── SnapRead.csproj            # net48, UseWPF, ApplicationIcon, 외부 NuGet 0개
 │   ├── Assets/
@@ -62,7 +64,7 @@ SnapRead/
 ## 4. 핵심 엔진 및 안정성 설계
 
 ### 4.1. 초고속 청크 로더 (`FastFileReader.cs`)
-* **단일 지연 페이징 뷰 재사용:** 512MB 이하 파일은 생성 시 `MemoryMappedViewAccessor` 1개를 생성해 재사용하고(초과 시 요청별 뷰 폴백), OS가 접근 페이지만 지연 로드하므로 RAM 점유율을 최소화하면서 커널 핸들 생성 부하를 제거했습니다.
+* **단일 지연 페이징 뷰 재사용 및 메모리 로드 옵션:** 512MB 이하 파일은 생성 시 `MemoryMappedViewAccessor` 1개를 생성해 재사용하고(초과 시 요청별 뷰 폴백), OS가 접근 페이지만 지연 로드하므로 RAM 점유율을 최소화하면서 커널 핸들 생성 부하를 제거했습니다. 또한 `메모리 로드` 옵션(`LoadFileInMemory`) 활성화 시 최초 기동은 MMF로 즉시 연 뒤 백그라운드 스레드에서 파일 전체를 RAM(`byte[]`)에 적재해 HDD 절전 복귀 렉을 원천 차단합니다.
 * **무설정 인코딩 판별 및 멀티바이트 경계 보정:**
   * UTF-8 BOM(`EF BB BF`) 확인 후 미존재 시 앞 16KB 샘플 끝의 불완전 UTF-8 시퀀스를 트림해 엄격 디코딩을 수행하고, 실패 시 `CP949(949)`로 자동 전환합니다.
   * `AlignOffsetForward` / `AlignOffsetBackward`로 UTF-8(3바이트) 및 CP949(2바이트) 중간 절단 깨짐을 방지합니다.

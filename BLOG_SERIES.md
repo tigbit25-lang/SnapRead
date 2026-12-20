@@ -76,8 +76,9 @@ if (settings.IsTwoColumn && left.EndOffset < reader.TotalBytes && leftNextCursor
 4. **멀티 탭과 나만의 테마 (`F1`~`F3`, `Ctrl + ,`)**
    - 여러 파일을 탭으로 열어두고 `Ctrl + Tab`으로 오가며 읽을 수 있습니다.
    - `F1`(미색 주간), `F2`(다크 야간), `F3`(고대비 큰글씨) 프리셋을 기본 제공하고, 테마 설정 창에서는 추천 팔레트 7종이나 직접 고른 색상, 글꼴, 줄 간격, 여백을 본문과 실시간 비교하며 맞출 수 있습니다.
-5. **실제 파일 빈 줄 정리 (`[빈 줄 압축]`)**
-   - 화면에서만 대충 가려주는 방식이 아니라, 버튼 한 번으로 실제 파일의 불필요한 빈 줄을 정리해 원본 파일에 깔끔하게 저장해 줍니다.
+5. **화면 전용 빈 줄 압축 & HDD 절전 대비 `메모리 로드`**
+   - `빈 줄 압축`은 원본 파일을 건드리지 않고 화면에서만 2줄 이상 연속된 빈 줄(공백 전용 줄 포함)을 1줄로 줄여 보여줍니다.
+   - `메모리 로드`를 켜면 앱 기동이나 파일 열기를 막지 않고 백그라운드에서 파일 전체를 RAM에 올려, 오래 대기해 HDD가 절전 모드에 들어가도 렉 없이 바로 읽을 수 있습니다.
 
 ---
 
@@ -165,43 +166,46 @@ for (int i = 0; i < text.Length; i++)
 }
 ```
 
-### 4. 빈 줄 압축 버튼 실행 시 파일이 안 바뀌거나 크기가 변하던 오류
-처음에는 빈 줄이 "2줄 이상 연속"될 때만 줄이도록 만들고, `StreamReader`/`StreamWriter`로 읽고 다시 쓰도록 구현했습니다. 그런데 실제 웹소설 파일로 테스트해 보니 전혀 예상치 못한 문제가 드러났습니다.
-- 웹소설 파일은 대부분 문단마다 빈 줄이 딱 **1줄씩**만 들어가 있어 압축을 눌러도 아무 변화가 없었습니다.
-- 파일 안에 `\n`과 `\r\n`이 섞여 있을 때 `StreamWriter`가 개행을 일괄 변환하면서 파일 크기가 오히려 커지거나 들쭉날쭉해지는 현상도 생겼습니다.
-
-결국 문자열로 디코딩해 다시 쓰는 방식을 버리고, **원본 바이트 스트림 단위**로 직접 처리하도록 코드를 전부 다시 짰습니다. 스페이스·탭·전각 공백으로만 채워진 빈 줄은 모두 건너뛰고, 내용이 있는 줄은 원본 바이트를 토씨 하나 건드리지 않고 그대로 복사합니다. 덕분에 원본 인코딩과 BOM, 혼재된 개행 형식까지 그대로 유지되면서 파일 크기가 거꾸로 늘어나는 일이 완전히 사라졌습니다.
+### 4. 빈 줄 압축: 원본 파일 수정 방식에서 안전한 화면 전용 필터로 정리
+초기에는 버튼 한 번으로 실제 파일의 빈 줄을 지워 저장하는 기능도 실험해 보았지만, 웹소설 파일의 원본을 의도치 않게 훼손할 위험이 있어 최종적으로는 **원본 파일은 절대 건드리지 않고 화면 조판 단계(`BuildFilteredBlock`)에서만 2줄 이상 연속된 빈 줄(공백 전용 줄 포함)을 1줄로 줄여 표시**하는 방식으로 정리했습니다.
 
 ```csharp
-// FastFileReader.cs — 빈 줄만 건너뛰고 비공백 줄은 원본 바이트 그대로 복사
-private static void ProcessRawLine(
-    byte[] buf, int len, long lineStartInputPos, long lineEndInputPos,
-    int encodingCodePage, long currentAnchorOffset,
-    FileStream outStream, ref long outPos, ref long mappedAnchorOffset, ref int removedBlankLines)
+// PageEngine.cs — 화면 전용 빈 줄 압축 (원본 파일 무변경, 바이트 오프셋 매핑 유지)
+if (compressBlankLines && atLineStart && char.IsWhiteSpace(c))
 {
-    if (IsRawLineBlank(buf, len, encodingCodePage))
-    {
-        removedBlankLines++;
-        return;
-    }
+    int j = i;
+    while (j < rawText.Length && rawText[j] != '\r' && rawText[j] != '\n' && char.IsWhiteSpace(rawText[j]))
+        j++;
 
-    if (mappedAnchorOffset < 0 && lineEndInputPos > currentAnchorOffset)
+    if (j < rawText.Length && (rawText[j] == '\r' || rawText[j] == '\n'))
     {
-        mappedAnchorOffset = (currentAnchorOffset <= lineStartInputPos)
-            ? outPos
-            : outPos + (currentAnchorOffset - lineStartInputPos);
+        i = j - 1;
+        continue;
     }
-
-    outStream.Write(buf, 0, len);
-    outPos += len;
 }
 ```
 
-### 5. 재시작 후 이전에 보던 위치가 달라지던 현상
+### 5. 오래 대기 시 HDD 절전 모드 렉 방지 (`메모리 로드` 백그라운드 적재)
+`MemoryMappedFile`은 가볍지만, 오래 대기해 HDD가 절전 모드로 들어가면 다음 페이지를 넘길 때 디스크가 깨어나면서 순간 렉이 걸릴 수 있습니다. 이를 막기 위해 파일 전체를 RAM에 올려놓는 `메모리 로드` 옵션을 추가하되, 최초 실행 속도가 느려지지 않도록 앱 기동 직후 백그라운드 스레드에서 활성 탭부터 순차 적재하도록 구성했습니다.
+
+```csharp
+// MainWindow.xaml.cs — 최초 실행은 MMF로 즉시 열고, 백그라운드에서 비동기 메모리 적재
+reader = new FastFileReader(fullPath, null, loadInMemory: false);
+// ...
+int count = 0;
+foreach (var tab in tabs)
+{
+    if (ct.IsCancellationRequested) break;
+    if (tab?.Reader != null && tab.Reader.SetMemoryMode(true))
+        count++;
+}
+```
+
+### 6. 재시작 후 이전에 보던 위치가 달라지던 현상
 프로그램을 껐다 켰을 때 가끔 이전 위치와 다른 곳이 열리는 경우도 원인을 좁혀가며 하나씩 잡았습니다.
 - `Window_Loaded`에서 저장된 탭들을 복원하는 도중에 초기화 플래그가 먼저 켜져, 창 크기 이벤트가 미완성 상태를 덮어쓰던 문제를 복원 완료 후로 순서를 바로잡았습니다.
 - 종료 시 현재 활성 탭뿐 아니라 열려 있는 모든 탭의 위치를 함께 저장하고, 앞쪽 탭 파일이 사라져 인덱스가 밀리더라도 마지막으로 보던 파일 경로(`LastOpenedFilePath`)를 우선 찾아 복원하도록 수정했습니다.
-- 빈 줄 압축처럼 파일 내용이 바뀌어 해시 ID(`BookId`)가 달라져도 파일 경로로 기존 독서 기록을 이어받게 했고, `CP949` 파일의 바이트 경계 탐색 창도 64바이트에서 512바이트로 넉넉히 넓혀 긴 한글 문단에서도 위치가 밀리지 않도록 보완했습니다.
+- `CP949` 파일의 바이트 경계 탐색 창도 64바이트에서 512바이트로 넉넉히 넓혀 긴 한글 문단에서도 위치가 밀리지 않도록 보완했습니다.
 
 ```csharp
 // MainWindow.xaml.cs — 앞쪽 탭이 삭제되어 인덱스가 밀려도 마지막 파일 경로 우선 복원
@@ -226,7 +230,7 @@ ActivateTab(targetTab, saveState: false);
 모든 수정과 최적화 작업을 마친 뒤, 자체 테스트 러너인 `SnapRead.Tests`로 핵심 기능과 예외 상황을 한 번에 돌려보며 마무리했습니다.
 
 ### 자동화 테스트 및 성능 확인 결과
-Release 빌드 기준 경고 0개, 오류 0개로 빌드되었고, 준비한 11개 테스트 항목을 모두 통과했습니다.
+Release 빌드 기준 경고 0개, 오류 0개로 빌드되었고, 준비한 12개 테스트 항목을 모두 통과했습니다.
 
 ```text
 [PASS] UTF-8 BOM detection & chunk alignment
@@ -236,13 +240,14 @@ Release 빌드 기준 경고 0개, 오류 0개로 빌드되었고, 준비한 11�
 [PASS] PageSpreadCache previous-page memory caching & invalidation
 [PASS] TocExtractor & SearchAllAsync accuracy
 [PASS] LocalStorageManager persistence & 20-book history limit
-       (20MB open: 6ms, mid 64KB chunk read: 0ms)
+       (20MB open: 5ms, mid 64KB chunk read: 1ms)
 [PASS] 20MB large file open & chunk speed
 [PASS] ThemeSettingsWindow instantiation & live apply
 [PASS] Edge cases, CP949 lookup table & resilience
-[PASS] File blank-line compression & position persistence
+[PASS] View-only blank-line compression (original untouched)
+[PASS] Full-file in-memory load & dynamic mode toggle
 
-TOTAL: 11 passed, 0 failed
+TOTAL: 12 passed, 0 failed
 ```
 
 20MB짜리 한글 텍스트 파일을 여는 데 걸리는 시간은 **약 4~7ms**, 중간 지점 64KB 청크를 읽는 시간은 **0~1ms** 수준으로 목표했던 즉각적인 응답성을 충분히 확보했습니다.

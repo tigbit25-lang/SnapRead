@@ -42,7 +42,6 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Space / Enter / → / PgDn / 휠↓" FontWeight="SemiBold" Margin="0,2"/>
@@ -54,26 +53,23 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="↑ / ↓" FontWeight="SemiBold" Margin="0,2"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="1줄 단위 미세 스크롤" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="End" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="책의 맨 끝으로 이동" Margin="6,2"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ctrl + 마우스 휠" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="글자 크기 실시간 확대 / 축소 (10~42pt)" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Ctrl + 마우스 휠" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="글자 크기 실시간 확대 / 축소 (10~42pt)" Margin="6,2"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="+  /  -" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="줄 간격 실시간 넓히기 / 좁히기 (1.20~2.60x)" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="+  /  -" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="줄 간격 실시간 넓히기 / 좁히기 (1.20~2.60x)" Margin="6,2"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="F1 / F2 / F3" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="테마 프리셋 전환 (주간 / 야간 / 고대비)" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="6" Grid.Column="0" Text="F1 / F2 / F3" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="6" Grid.Column="1" Text="테마 프리셋 전환 (주간 / 야간 / 고대비)" Margin="6,2"/>
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Ctrl + ," FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="테마 수동 설정 (배경·글자색·글꼴·여백)" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Ctrl + ," FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="7" Grid.Column="1" Text="테마 수동 설정 (배경·글자색·글꼴·여백)" Margin="6,2"/>
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="F11 / Esc" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="7" Grid.Column="1" Text="몰입형 전체화면 토글" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="8" Grid.Column="0" Text="F11 / Esc" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="8" Grid.Column="1" Text="몰입형 전체화면 토글" Margin="6,2"/>
-
-                        <TextBlock Grid.Row="9" Grid.Column="0" Text="Ctrl + T  /  Ctrl + F" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="9" Grid.Column="1" Text="자동 목차 / 본문 검색 (Enter 다음, Shift+Enter 이전)" Margin="6,2"/>
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Ctrl + T  /  Ctrl + F" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="8" Grid.Column="1" Text="자동 목차 / 본문 검색 (Enter 다음, Shift+Enter 이전)" Margin="6,2"/>
                     </Grid>
                 </Border>
 

@@ -1685,15 +1685,8 @@ namespace SnapRead.Views
                     e.Handled = true;
                     break;
                 case Key.Home:
-                    // Home 단축키는 제공하지 않음. 진행 슬라이더에 포커스가 있을 때 기본 동작으로 움직이지 않도록 입력만 소비
-                    e.Handled = true;
-                    break;
                 case Key.End:
-                    if (ActiveReader != null)
-                    {
-                        var settings = BuildLayoutSettings();
-                        JumpToOffset(_pageEngine.CalculatePreviousPageOffset(ActiveReader, ActiveReader.TotalBytes, settings, settings.IsTwoColumn ? 2 : 1));
-                    }
+                    // Home/End 단축키는 제공하지 않음. 진행 슬라이더에 포커스가 있을 때 기본 동작으로 움직이지 않도록 입력만 소비
                     e.Handled = true;
                     break;
                 case Key.F1:

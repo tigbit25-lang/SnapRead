@@ -513,6 +513,30 @@ namespace SnapRead.Tests
             Assert(storage.Presets[0].FontSize == 17.0 && storage.Presets[0].LineHeightRatio == 1.75, "Expected sanitized preset 1");
             Assert(storage.Presets[1].FontSize == 17.0 && storage.Presets[1].LineHeightRatio == 1.75, "Expected sanitized preset 2");
             Assert(storage.Presets[2].FontFamily == "Malgun Gothic", "Expected sanitized preset 3 font");
+
+            // 6. 이전 버전 기본 테마의 1회 전환, 사용자 색상 유지
+            string legacyDir = Path.Combine(dir, "LegacyThemeData");
+            var legacy = new LocalStorageManager(legacyDir);
+            legacy.Presets[0].Name = "F1 미색 주간";
+            legacy.Presets[0].BackgroundHex = "#F5F1E6";
+            legacy.Presets[0].ForegroundHex = "#2B2620";
+            legacy.Presets[0].SecondaryForegroundHex = "#6E655A";
+            legacy.Presets[0].PanelBackgroundHex = "#EAE3D2";
+            legacy.Presets[0].BorderHex = "#D6CCB8";
+            legacy.Presets[0].FontSize = 20;
+            legacy.Presets[2].Name = "F3 고대비 큰글씨";
+            legacy.Presets[2].BackgroundHex = "#123456";
+            legacy.History.WindowState.ActivePresetIndex = 1;
+            legacy.SavePresets();
+            legacy.SaveHistory();
+
+            var upgraded = new LocalStorageManager(legacyDir);
+            Assert(upgraded.Presets[0].BackgroundHex == "#FFFFFF" && upgraded.Presets[0].FontSize == 20, "Expected bright F1 with font size kept");
+            Assert(upgraded.Presets[2].BackgroundHex == "#123456", "Customized preset must not be replaced");
+            Assert(upgraded.History.WindowState.ActivePresetIndex == 0, "Expected bright preset selected after upgrade");
+            upgraded.History.WindowState.ActivePresetIndex = 1;
+            upgraded.SaveHistory();
+            Assert(new LocalStorageManager(legacyDir).History.WindowState.ActivePresetIndex == 1, "Theme upgrade must run only once");
         }
 
         private static void TestViewOnlyBlankLineCompression(string dir)

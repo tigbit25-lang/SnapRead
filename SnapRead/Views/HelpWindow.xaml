@@ -54,8 +54,8 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="↑ / ↓" FontWeight="SemiBold" Margin="0,2"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="1줄 단위 미세 스크롤" Margin="6,2"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Home / End" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="책의 맨 처음 / 맨 끝으로 이동" Margin="6,2"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="End" FontWeight="SemiBold" Margin="0,2"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="책의 맨 끝으로 이동" Margin="6,2"/>
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Ctrl + 마우스 휠" FontWeight="SemiBold" Margin="0,2"/>
                         <TextBlock Grid.Row="4" Grid.Column="1" Text="글자 크기 실시간 확대 / 축소 (10~42pt)" Margin="6,2"/>

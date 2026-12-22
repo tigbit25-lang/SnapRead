@@ -77,8 +77,27 @@ namespace SnapRead.Core
                     {
                         SanitizePreset(p);
                     }
+                    UpgradeLegacyThemes();
                 }
             }
+        }
+
+        /// <summary>
+        /// 이전 버전 기본 테마를 밝은 테마로 1회 전환하고, 밝은 F1 테마가 바로 보이도록 선택합니다.
+        /// </summary>
+        private void UpgradeLegacyThemes()
+        {
+            bool dayUpgraded = ReaderPreset.UpgradeLegacyDefault(Presets[0], 0);
+            bool contrastUpgraded = ReaderPreset.UpgradeLegacyDefault(Presets[2], 2);
+            if (!dayUpgraded && !contrastUpgraded)
+                return;
+
+            if (dayUpgraded)
+            {
+                History.WindowState.ActivePresetIndex = 0;
+                SaveJson(_historyPath, History);
+            }
+            SaveJson(_configPath, Presets);
         }
 
         /// <summary>

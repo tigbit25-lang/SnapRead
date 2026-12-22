@@ -22,7 +22,7 @@
 * **텍스트 조판(페이지 분할):** `System.Windows.Media.FormattedText` + `LineStackingStrategy.BlockLineHeight`
 * **로컬 데이터 저장:** `System.Web.Script.Serialization.JavaScriptSerializer` (`System.Web.Extensions`) — `Data/history.json`, `Data/config.json` 원자적 저장(`.tmp` 교체)
 * **시스템 다이얼로그:** `System.Windows.Forms` (`FolderBrowserDialog`, `ColorDialog`)
-* **앱 아이콘:** 멀티 해상도(`16/32/48/64/128/256px`) 투명 라운드 스쿼클 `Assets/app.ico`
+* **앱 아이콘:** 멀티 해상도(`16/32/48/64/128/256px`) 밝은 하늘색 라운드 스쿼클 `Assets/app.ico`
 
 ---
 

@@ -49,9 +49,9 @@
 
                     <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
 
-                    <Button x:Name="Preset1Button" Content="F1" Style="{StaticResource ToolbarButtonStyle}" ToolTip="미색 주간 (F1)" Click="PresetButton_Click" Tag="0"/>
+                    <Button x:Name="Preset1Button" Content="F1" Style="{StaticResource ToolbarButtonStyle}" ToolTip="밝은 주간 (F1)" Click="PresetButton_Click" Tag="0"/>
                     <Button x:Name="Preset2Button" Content="F2" Style="{StaticResource ToolbarButtonStyle}" ToolTip="다크 야간 (F2)" Click="PresetButton_Click" Tag="1"/>
-                    <Button x:Name="Preset3Button" Content="F3" Style="{StaticResource ToolbarButtonStyle}" ToolTip="고대비 큰글씨 (F3)" Click="PresetButton_Click" Tag="2"/>
+                    <Button x:Name="Preset3Button" Content="F3" Style="{StaticResource ToolbarButtonStyle}" ToolTip="밝은 고대비 큰글씨 (F3)" Click="PresetButton_Click" Tag="2"/>
                     <Button x:Name="ThemeSettingsButton" Content="테마 설정" Style="{StaticResource ToolbarButtonStyle}" ToolTip="배경색·글자색·글꼴·여백 수동 지정 (Ctrl+,)" Click="ThemeSettingsButton_Click"/>
                 </StackPanel>
 

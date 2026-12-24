@@ -12,3 +12,6 @@ Data/
 
 # Personal restored novel files
 Restored/
+
+# Personal blog draft
+BLOG_SERIES.md

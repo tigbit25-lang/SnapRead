@@ -5,26 +5,31 @@
         Icon="pack://application:,,,/SnapRead;component/Assets/app.ico"
         Width="440" Height="600"
         MinWidth="340" MinHeight="400"
+        Background="{DynamicResource AppBackgroundBrush}"
+        FontFamily="Segoe UI"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
-    <Grid Margin="10">
-        <TabControl x:Name="MainTabs">
+    <Grid Margin="16">
+        <TabControl x:Name="MainTabs"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushToken}"
+                    BorderThickness="1">
             <!-- TOC Tab -->
             <TabItem x:Name="TocTab" Header="목차 (Ctrl+T)">
-                <Grid Margin="6">
+                <Grid Margin="12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                        <Button x:Name="RefreshTocButton" DockPanel.Dock="Right" Content="다시 추출" Padding="10,4" Margin="6,0,0,0" Click="RefreshTocButton_Click"/>
-                        <TextBox x:Name="TocFilterBox" Padding="6,4" VerticalContentAlignment="Center" TextChanged="TocFilterBox_TextChanged"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Button x:Name="RefreshTocButton" DockPanel.Dock="Right" Content="다시 추출" Padding="12,4" Margin="8,0,0,0" Click="RefreshTocButton_Click"/>
+                        <TextBox x:Name="TocFilterBox" Padding="8,4" VerticalContentAlignment="Center" TextChanged="TocFilterBox_TextChanged"/>
                     </DockPanel>
 
-                    <TextBlock x:Name="TocStatusText" Grid.Row="1" Margin="0,0,0,6" FontSize="12" Foreground="Gray" Text="목차를 불러오는 중..."/>
+                    <TextBlock x:Name="TocStatusText" Grid.Row="1" Margin="0,0,0,8" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Text="목차를 불러오는 중..."/>
 
                     <ListBox x:Name="TocListBox"
                              Grid.Row="2"
@@ -32,9 +37,9 @@
                              KeyDown="TocListBox_KeyDown">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <DockPanel LastChildFill="True" Margin="2,3">
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionPercent}" Foreground="Gray" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <DockPanel LastChildFill="True" Margin="4,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionPercent}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -44,21 +49,21 @@
 
             <!-- Search Tab -->
             <TabItem x:Name="SearchTab" Header="본문 검색 (Ctrl+F)">
-                <Grid Margin="6">
+                <Grid Margin="12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                        <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="검색" Padding="12,4" Margin="6,0,0,0" Click="SearchButton_Click"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="검색" Style="{DynamicResource PrimaryButtonStyle}" Padding="16,4" Margin="8,0,0,0" Click="SearchButton_Click"/>
                         <Button x:Name="PrevMatchButton" DockPanel.Dock="Right" Content="◀" ToolTip="이전 결과 (Shift+Enter)" Padding="8,4" Margin="4,0,0,0" Click="PrevMatchButton_Click"/>
                         <Button x:Name="NextMatchButton" DockPanel.Dock="Right" Content="▶" ToolTip="다음 결과 (Enter)" Padding="8,4" Margin="4,0,0,0" Click="NextMatchButton_Click"/>
-                        <TextBox x:Name="SearchInputBox" Padding="6,4" VerticalContentAlignment="Center" PreviewKeyDown="SearchInputBox_PreviewKeyDown"/>
+                        <TextBox x:Name="SearchInputBox" Padding="8,4" VerticalContentAlignment="Center" PreviewKeyDown="SearchInputBox_PreviewKeyDown"/>
                     </DockPanel>
 
-                    <TextBlock x:Name="SearchStatusText" Grid.Row="1" Margin="0,0,0,6" FontSize="12" Foreground="Gray" Text="검색어를 입력하고 Enter를 누르세요 (Enter: 다음, Shift+Enter: 이전)."/>
+                    <TextBlock x:Name="SearchStatusText" Grid.Row="1" Margin="0,0,0,8" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Text="검색어를 입력하고 Enter를 누르세요 (Enter: 다음, Shift+Enter: 이전)."/>
 
                     <ListBox x:Name="SearchListBox"
                              Grid.Row="2"
@@ -67,9 +72,9 @@
                              KeyDown="SearchListBox_KeyDown">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <DockPanel LastChildFill="True" Margin="2,3">
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionPercent}" Foreground="Gray" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <DockPanel LastChildFill="True" Margin="4,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionPercent}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Preview}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

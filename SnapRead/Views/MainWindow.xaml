@@ -6,6 +6,7 @@
         Width="1200" Height="850"
         MinWidth="480" MinHeight="320"
         AllowDrop="True"
+        FontFamily="Segoe UI"
         PreviewDragOver="Window_PreviewDragOver"
         Drop="Window_Drop"
         PreviewKeyDown="Window_PreviewKeyDown"
@@ -25,11 +26,12 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Top Toolbar (Hidden in F11 Fullscreen) -->
+        <!-- Top Toolbar (Height 48px, Hidden in F11 Fullscreen) -->
         <Border x:Name="TopToolbar"
                 Grid.Row="0"
+                Height="48"
                 BorderThickness="0,0,0,1"
-                Padding="10,6">
+                Padding="16,0">
             <DockPanel LastChildFill="True">
                 <!-- Left group: Library & File & Recent & Encoding & Layout -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -42,12 +44,12 @@
                         </Button.ContextMenu>
                     </Button>
 
-                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+                    <Border Width="1" Height="16" Background="#30808080" Margin="8,0"/>
 
                     <Button x:Name="EncodingToggleButton" Content="인코딩: UTF-8" Style="{StaticResource ToolbarButtonStyle}" ToolTip="클릭하여 UTF-8 / CP949 즉시 전환" Click="EncodingToggleButton_Click"/>
                     <Button x:Name="ColumnModeButton" Content="보기: 자동" Style="{StaticResource ToolbarButtonStyle}" ToolTip="가로 1000px 이상 자동 2단 / 수동 1단·2단 전환" Click="ColumnModeButton_Click"/>
 
-                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+                    <Border Width="1" Height="16" Background="#30808080" Margin="8,0"/>
 
                     <Button x:Name="Preset1Button" Content="F1" Style="{StaticResource ToolbarButtonStyle}" ToolTip="밝은 주간 (F1)" Click="PresetButton_Click" Tag="0"/>
                     <Button x:Name="Preset2Button" Content="F2" Style="{StaticResource ToolbarButtonStyle}" ToolTip="다크 야간 (F2)" Click="PresetButton_Click" Tag="1"/>
@@ -60,7 +62,7 @@
                     <CheckBox x:Name="CompressBlankLinesCheck"
                               Content="빈 줄 압축"
                               VerticalAlignment="Center"
-                              Margin="6,0"
+                              Margin="8,0"
                               FontSize="12"
                               ToolTip="화면에서만 2줄 이상 연속된 빈 줄(공백 전용 줄 포함)을 1줄로 표시 (원본 파일은 변경되지 않음)"
                               Checked="FilterCheck_Changed"
@@ -68,20 +70,20 @@
                     <CheckBox x:Name="AutoIndentCheck"
                               Content="첫 줄 들여쓰기"
                               VerticalAlignment="Center"
-                              Margin="6,0"
+                              Margin="8,0"
                               FontSize="12"
                               Checked="FilterCheck_Changed"
                               Unchecked="FilterCheck_Changed"/>
                     <CheckBox x:Name="LoadInMemoryCheck"
                               Content="메모리 로드"
                               VerticalAlignment="Center"
-                              Margin="6,0"
+                              Margin="8,0"
                               FontSize="12"
                               ToolTip="파일 전체를 메모리에 올려 HDD 절전 모드 대기 후에도 렉 없이 즉시 읽습니다 (최대 512MB)"
                               Checked="LoadInMemoryCheck_Changed"
                               Unchecked="LoadInMemoryCheck_Changed"/>
 
-                    <Border Width="1" Height="16" Background="#30808080" Margin="6,0"/>
+                    <Border Width="1" Height="16" Background="#30808080" Margin="8,0"/>
 
                     <Button x:Name="TocButton" Content="목차" Style="{StaticResource ToolbarButtonStyle}" ToolTip="목차 보기 (Ctrl+T)" Click="TocButton_Click"/>
                     <Button x:Name="SearchButton" Content="검색" Style="{StaticResource ToolbarButtonStyle}" ToolTip="본문 검색 (Ctrl+F)" Click="SearchButton_Click"/>
@@ -93,7 +95,6 @@
 
         <!-- Body: Tabbed Reading Area -->
         <Grid x:Name="ContentBodyGrid" Grid.Row="1">
-            <!-- Tab Strip + Main Reading Canvas -->
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -104,7 +105,7 @@
                 <Border x:Name="TabStripBorder"
                         Grid.Row="0"
                         BorderThickness="0,0,0,1"
-                        Padding="6,4,6,0"
+                        Padding="12,4,12,0"
                         Visibility="Collapsed">
                     <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled">
@@ -119,9 +120,9 @@
                                     <Border Background="{Binding TabBackground}"
                                             BorderBrush="{Binding TabBorderBrush}"
                                             BorderThickness="1,1,1,0"
-                                            CornerRadius="5,5,0,0"
+                                            CornerRadius="6,6,0,0"
                                             Margin="0,0,4,0"
-                                            Padding="10,5,6,5"
+                                            Padding="12,6,8,6"
                                             Cursor="Hand"
                                             ToolTip="{Binding FilePath}"
                                             MouseLeftButtonDown="TabItem_MouseLeftButtonDown"
@@ -148,7 +149,7 @@
                                                     Background="Transparent"
                                                     BorderThickness="0"
                                                     Padding="4,0"
-                                                    Margin="6,0,0,0"
+                                                    Margin="4,0,0,0"
                                                     Cursor="Hand"
                                                     VerticalAlignment="Center"
                                                     ToolTip="탭 닫기"
@@ -207,19 +208,19 @@
                                        FontSize="28"
                                        FontWeight="SemiBold"
                                        HorizontalAlignment="Center"
-                                       Margin="0,0,0,10"/>
+                                       Margin="0,0,0,12"/>
                             <TextBlock x:Name="WelcomeSubText"
                                        Text="상단 [폴더 지정] 또는 [폴더 목록]으로 파일을 불러오거나, .txt 파일을 끌어다 놓으세요."
                                        FontSize="14"
                                        HorizontalAlignment="Center"
-                                       Margin="0,0,0,18"/>
+                                       Margin="0,0,0,16"/>
                             <TextBlock x:Name="WelcomeShortcutsText"
                                        Text="Space / Enter / → : 다음 페이지   |   Shift+Space / ← : 이전 페이지   |   ↑ / ↓ : 1줄 이동&#x0a;Ctrl+Tab : 탭 전환   |   Ctrl+W : 탭 닫기   |   Ctrl+L : 폴더 목록   |   F1~F3 : 프리셋   |   F11 : 전체화면"
                                        FontSize="12"
                                        TextAlignment="Center"
-                                       LineHeight="22"
+                                       LineHeight="24"
                                        HorizontalAlignment="Center"
-                                       Opacity="0.75"/>
+                                       Opacity="0.8"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -230,7 +231,7 @@
         <Border x:Name="BottomStatusBar"
                 Grid.Row="2"
                 BorderThickness="0,1,0,0"
-                Padding="12,5">
+                Padding="16,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -248,7 +249,7 @@
                         Minimum="0"
                         Maximum="1000"
                         Value="0"
-                        Margin="18,0"
+                        Margin="16,0"
                         VerticalAlignment="Center"
                         IsMoveToPointEnabled="True"
                         PreviewMouseLeftButtonDown="ProgressSlider_PreviewMouseLeftButtonDown"
@@ -256,8 +257,8 @@
                         ValueChanged="ProgressSlider_ValueChanged"/>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="PageProgressStatus" Text="0 / 0 (0.0%)" FontSize="12" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="FontSizeStatus" Text="  |  17pt" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PageProgressStatus" Text="0 / 0 (0.0%)" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FontSizeStatus" Text="  |  17pt" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
         </Border>

@@ -5,6 +5,8 @@
         Icon="pack://application:,,,/SnapRead;component/Assets/app.ico"
         Width="520" Height="560"
         MinWidth="440" MinHeight="460"
+        Background="{DynamicResource AppBackgroundBrush}"
+        FontFamily="Segoe UI"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
@@ -16,91 +18,124 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="SnapRead 간단 설명서" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock Text="대용량 텍스트(.txt) 고속 데스크톱 뷰어" FontSize="12" Foreground="Gray" Margin="0,2,0,0"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="SnapRead 간단 설명서" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Text="대용량 텍스트(.txt) 고속 데스크톱 뷰어" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <!-- Built-in Guide Content -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,8,0">
+            <StackPanel Margin="0,0,4,0">
                 <!-- Section 1: Reading & Shortcuts -->
-                <TextBlock Text="1. 독서 조작 및 주요 단축키" FontWeight="SemiBold" FontSize="13.5" Margin="0,4,0,6"/>
-                <Border Background="#12808080" CornerRadius="5" Padding="10,8" Margin="0,0,0,12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="175"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushToken}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="1. 독서 조작 및 주요 단축키" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Space / Enter / → / PgDn / 휠↓" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="다음 페이지 이동 (2단 시 2페이지)" Margin="6,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Space / Enter / → / PgDn / 휠↓" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="다음 페이지 이동 (2단 시 2페이지)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Shift+Space·Enter / ← / PgUp / 휠↑" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="이전 페이지 이동" Margin="6,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Shift+Space·Enter / ← / PgUp" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="이전 페이지 이동" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="↑ / ↓" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="1줄 단위 미세 스크롤" Margin="6,2"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="↑ / ↓" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="1줄 단위 미세 스크롤" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ctrl + 마우스 휠" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="글자 크기 실시간 확대 / 축소 (10~42pt)" Margin="6,2"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Ctrl + 마우스 휠" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="글자 크기 실시간 확대 / 축소 (10~42pt)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="+  /  -" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="줄 간격 실시간 넓히기 / 좁히기 (1.20~2.60x)" Margin="6,2"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="+  /  -" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="줄 간격 실시간 넓히기 / 좁히기 (1.20~2.60x)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="F1 / F2 / F3" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="테마 프리셋 전환 (주간 / 야간 / 고대비)" Margin="6,2"/>
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="F1 / F2 / F3" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="테마 프리셋 전환 (주간 / 야간 / 고대비)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Ctrl + ," FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="6" Grid.Column="1" Text="테마 수동 설정 (배경·글자색·글꼴·여백)" Margin="6,2"/>
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Ctrl + ," FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="테마 수동 설정 (배경·글자색·글꼴·여백)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="7" Grid.Column="0" Text="F11 / Esc" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="7" Grid.Column="1" Text="몰입형 전체화면 토글" Margin="6,2"/>
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="F11 / Esc" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="몰입형 전체화면 토글" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
 
-                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Ctrl + T  /  Ctrl + F" FontWeight="SemiBold" Margin="0,2"/>
-                        <TextBlock Grid.Row="8" Grid.Column="1" Text="자동 목차 / 본문 검색 (Enter 다음, Shift+Enter 이전)" Margin="6,2"/>
-                    </Grid>
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="Ctrl + T  /  Ctrl + F" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,4"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="자동 목차 / 본문 검색 (Enter 다음, Shift+Enter 이전)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="8,4"/>
+                        </Grid>
+                    </StackPanel>
                 </Border>
 
                 <!-- Section 2: Folder & Multi-Tab -->
-                <TextBlock Text="2. 폴더 목록 및 멀티 탭" FontWeight="SemiBold" FontSize="13.5" Margin="0,2,0,6"/>
-                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="4,0,0,12">
-                    • <Bold>폴더 지정 / 폴더 목록 팝업:</Bold> 상단 [폴더 지정] 또는 폴더를 창에 끌어다 놓으면 팝업 창으로 .txt 파일 목록과 진행률(%)이 표시됩니다. (<Bold>Ctrl + L</Bold> 또는 [폴더 목록]으로 팝업 열기/닫기)<LineBreak/>
-                    • <Bold>멀티 탭 읽기:</Bold> 여러 파일을 각각 탭으로 열어 동시에 읽을 수 있습니다. (<Bold>Ctrl + Tab</Bold> 전환, <Bold>Ctrl + W</Bold> 또는 탭 위 마우스 휠 클릭으로 닫기)<LineBreak/>
-                    • <Bold>최근 책 히스토리:</Bold> 상단 [최근 책 ▾]에서 최근 읽은 최대 20권을 바로 열 수 있습니다.
-                </TextBlock>
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushToken}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="2. 폴더 목록 및 멀티 탭" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" LineHeight="20" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}">
+                            • <Bold>폴더 지정 / 폴더 목록 팝업:</Bold> 상단 [폴더 지정] 또는 폴더를 창에 끌어다 놓으면 팝업 창으로 .txt 파일 목록과 진행률(%)이 표시됩니다. (<Bold>Ctrl + L</Bold> 또는 [폴더 목록]으로 팝업 열기/닫기)<LineBreak/>
+                            • <Bold>멀티 탭 읽기:</Bold> 여러 파일을 각각 탭으로 열어 동시에 읽을 수 있습니다. (<Bold>Ctrl + Tab</Bold> 전환, <Bold>Ctrl + W</Bold> 또는 탭 위 마우스 휠 클릭으로 닫기)<LineBreak/>
+                            • <Bold>최근 책 히스토리:</Bold> 상단 [최근 책 ▾]에서 최근 읽은 최대 20권을 바로 열 수 있습니다.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
 
                 <!-- Section 3: Encoding & Filters -->
-                <TextBlock Text="3. 인코딩 · 보기 모드 · 텍스트 정제" FontWeight="SemiBold" FontSize="13.5" Margin="0,2,0,6"/>
-                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="4,0,0,12">
-                    • <Bold>인코딩 전환:</Bold> UTF-8 / CP949를 자동 판별하며, 깨져 보일 때 상단 [인코딩] 버튼 클릭으로 즉시 전환할 수 있습니다.<LineBreak/>
-                    • <Bold>1단 / 2단 보기:</Bold> 자동 모드에서 창 너비 1,000px 이상이면 자동으로 2단 펼침으로 전환됩니다.<LineBreak/>
-                    • <Bold>텍스트 정제 · 메모리 로드:</Bold> [빈 줄 압축]은 화면에서만 2줄 이상 연속 빈 줄을 1줄로 보여주며(원본 파일은 변경되지 않음), [첫 줄 들여쓰기], [메모리 로드](HDD 절전 대기 후 렉 방지용 전체 메모리 적재)와 함께 원클릭으로 토글할 수 있습니다.
-                </TextBlock>
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushToken}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="3. 인코딩 · 보기 모드 · 텍스트 정제" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" LineHeight="20" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}">
+                            • <Bold>인코딩 전환:</Bold> UTF-8 / CP949를 자동 판별하며, 깨져 보일 때 상단 [인코딩] 버튼 클릭으로 즉시 전환할 수 있습니다.<LineBreak/>
+                            • <Bold>1단 / 2단 보기:</Bold> 자동 모드에서 창 너비 1,000px 이상이면 자동으로 2단 펼침으로 전환됩니다.<LineBreak/>
+                            • <Bold>텍스트 정제 · 메모리 로드:</Bold> [빈 줄 압축]은 화면에서만 2줄 이상 연속 빈 줄을 1줄로 보여주며(원본 파일은 변경되지 않음), [첫 줄 들여쓰기], [메모리 로드](HDD 절전 대기 후 렉 방지용 전체 메모리 적재)와 함께 원클릭으로 토글할 수 있습니다.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
 
                 <!-- Section 4: Auto Save -->
-                <TextBlock Text="4. 자동 저장 안내" FontWeight="SemiBold" FontSize="13.5" Margin="0,2,0,6"/>
-                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="4,0,0,4">
-                    • 마지막 읽은 위치, 열려 있던 탭 목록, 지정 폴더, 창 크기 및 테마 설정은 실행 파일 폴더의 <Bold>Data/history.json</Bold>, <Bold>Data/config.json</Bold>에 자동 저장되어 재실행 시 그대로 복원됩니다.
-                </TextBlock>
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushToken}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="4. 자동 저장 안내" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" LineHeight="20" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}">
+                            • 마지막 읽은 위치, 열려 있던 탭 목록, 지정 폴더, 창 크기 및 테마 설정은 실행 파일 폴더의 <Bold>Data/history.json</Bold>, <Bold>Data/config.json</Bold>에 자동 저장되어 재실행 시 그대로 복원됩니다.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Footer -->
         <DockPanel Grid.Row="2" Margin="0,12,0,0">
-            <TextBlock Text="단축키: Ctrl + H" VerticalAlignment="Center" FontSize="11.5" Foreground="Gray"/>
-            <Button Content="닫기" DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="20,6" IsDefault="True" Click="CloseButton_Click"/>
+            <TextBlock Text="단축키: Ctrl + H" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <Button Content="닫기" Style="{DynamicResource PrimaryButtonStyle}" DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="20,6" IsDefault="True" Click="CloseButton_Click"/>
         </DockPanel>
     </Grid>
 </Window>

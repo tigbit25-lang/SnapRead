@@ -33,7 +33,6 @@ SnapRead/
 ├── README.md                           # GitHub 저장소 소개 및 빠른 빌드/테스트 안내
 ├── SPEC_net_4_8_wpf.md                 # 개발 설계서 (본 문서)
 ├── USER_MANUAL.md                      # 사용자 매뉴얼
-├── BLOG_SERIES.md                      # 개발기 블로그 4회 연재 초안
 ├── SnapRead/
 │   ├── SnapRead.csproj            # net48, UseWPF, ApplicationIcon, 외부 NuGet 0개
 │   ├── Assets/

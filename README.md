@@ -45,8 +45,7 @@ SnapRead/
 │   └── Views/                  # MainWindow, FolderLibraryWindow, SearchAndTocWindow, ThemeSettingsWindow, HelpWindow
 ├── SnapRead.Tests/             # 자체 자동화 테스트 러너 (12개 검증 항목)
 ├── USER_MANUAL.md              # 사용자 매뉴얼
-├── SPEC_net_4_8_wpf.md         # 개발 설계서
-└── BLOG_SERIES.md              # 개발기 블로그 연재 초안
+└── SPEC_net_4_8_wpf.md         # 개발 설계서
 ```
 
 ---
@@ -77,4 +76,3 @@ SnapRead.Tests\bin\Release\net48\SnapRead.Tests.exe
 
 - [사용자 매뉴얼 (USER_MANUAL.md)](USER_MANUAL.md)
 - [개발 설계서 (SPEC_net_4_8_wpf.md)](SPEC_net_4_8_wpf.md)
-- [개발기 블로그 연재 초안 (BLOG_SERIES.md)](BLOG_SERIES.md)

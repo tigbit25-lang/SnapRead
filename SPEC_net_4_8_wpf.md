@@ -87,8 +87,8 @@ SnapRead/
   "Books": [
     {
       "BookId": "15482910_A1B2C3D4...",
-      "FileName": "무협장편_완결.txt",
-      "LastKnownPath": "D:\\Novels\\무협장편_완결.txt",
+      "FileName": "샘플문서.txt",
+      "LastKnownPath": "D:\\Documents\\샘플문서.txt",
       "EncodingCodePage": 949,
       "TotalBytes": 15482910,
       "AnchorOffset": 4829104,
@@ -107,12 +107,12 @@ SnapRead/
     "AutoIndentParagraphs": false,
     "LoadFileInMemory": false,
     "LastOpenedBookId": "15482910_A1B2C3D4...",
-    "LastOpenedFilePath": "D:\\Novels\\무협장편_완결.txt",
-    "LibraryFolderPath": "D:\\Novels",
+    "LastOpenedFilePath": "D:\\Documents\\샘플문서.txt",
+    "LibraryFolderPath": "D:\\Documents",
     "IsLibraryPanelOpen": true,
     "LibraryPanelWidth": 260,
     "IncludeSubfolders": false,
-    "OpenTabPaths": [ "D:\\Novels\\무협장편_완결.txt" ],
+    "OpenTabPaths": [ "D:\\Documents\\샘플문서.txt" ],
     "ActiveTabIndex": 0
   }
 }

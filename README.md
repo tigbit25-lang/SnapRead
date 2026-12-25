@@ -14,7 +14,8 @@
 - **즉각적인 앞·뒤 페이지 이동:** 탭별 LRU 메모리 캐시(`PageSpreadCache`) + 백그라운드 선행 프리페치(앞 3페이지 · 뒤 2페이지)
 - **화면 전용 텍스트 정제:** `빈 줄 압축`(2줄 이상 연속 빈 줄·공백 줄을 화면에서만 1줄로 표시, 원본 무변경), `첫 줄 들여쓰기`
 - **멀티 탭 & 탐색 도구:** 폴더 목록 팝업(`Ctrl+L`), 정규식 목차(`Ctrl+T`), 512KB 스트리밍 본문 검색(`Ctrl+F`), 최근 책 20권 히스토리
-- **테마 프리셋 및 실시간 편집:** `F1`~`F3` 프리셋 즉시 전환, 7종 추천 팔레트 및 색상/글꼴/줄간격/여백 실시간 미리보기(`Ctrl+,`)
+- **테마 프리셋 및 실시간 편집:** 상단 `테마 설정 ▾` 서브 메뉴 및 `F1`~`F3` 단축키 즉시 전환, 7종 추천 팔레트 및 색상/글꼴/줄간격/여백 실시간 미리보기(`Ctrl+,`)
+- **중복 회차 삭제:** 현재 열린 문서 내 중복 회차를 탐지(해시 완전 일치 / 유사도 85% 이상)하여 원본 백업(`_백업.txt`) 생성 후 제거하거나 별도 복사본(`_중복제거.txt`)으로 저장
 
 ---
 
@@ -40,9 +41,9 @@
 ```text
 SnapRead/
 ├── SnapRead/                   # 메인 WPF 애플리케이션 (.NET Framework 4.8)
-│   ├── Core/                   # FastFileReader, PageEngine(PageSpreadCache), TocExtractor, LocalStorageManager
+│   ├── Core/                   # FastFileReader, PageEngine(PageSpreadCache), TocExtractor, DuplicateChapterRemover, LocalStorageManager
 │   ├── Models/                 # BookRecord, WindowStateRecord, ReaderPreset
-│   └── Views/                  # MainWindow, FolderLibraryWindow, SearchAndTocWindow, ThemeSettingsWindow, HelpWindow
+│   └── Views/                  # MainWindow, FolderLibraryWindow, SearchAndTocWindow, DuplicateRemoverWindow, ThemeSettingsWindow, HelpWindow
 ├── SnapRead.Tests/             # 자체 자동화 테스트 러너 (12개 검증 항목)
 ├── USER_MANUAL.md              # 사용자 매뉴얼
 └── SPEC_net_4_8_wpf.md         # 개발 설계서

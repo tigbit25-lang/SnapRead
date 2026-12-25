@@ -1,6 +1,6 @@
 # SnapRead 개발 설계서 (C# .NET Framework 4.8 WPF)
 
-> **최종 갱신일:** 2026-12-20 (SnapRead 리브랜딩, 이전 페이지 LRU 캐시, 폴더 목록 팝업, 화면 전용 빈 줄 압축, 비동기 메모리 로드 옵션 반영)
+> **최종 갱신일:** 2026-12-25 (중복 회차 삭제 도구 및 백업 교체 기능 추가, `F1`~`F3` 프리셋을 `테마 설정 ▾` 서브 메뉴로 통합)
 
 ## 1. 프로젝트 개요
 * **목표:** Windows 로컬 환경에서 수십~수백 MB의 대용량 텍스트(`.txt`) 파일을 지연 없이 즉시 열고, 종이책처럼 쾌적하게 읽을 수 있는 초경량 1인 전용 데스크톱 뷰어 구축
@@ -42,6 +42,7 @@ SnapRead/
 │   │   ├── FastFileReader.cs           # MMF 단일 뷰 재사용 청크 로더, UTF-8/CP949 감지, 고속 UTF-8 바이트 매핑, 스트림 검색
 │   │   ├── PageEngine.cs               # FormattedText 기반 1단/2단 조판(단일 청크 공유), 기준점 고정 리플로우, 탭별 이전 페이지 LRU 캐시(PageSpreadCache)
 │   │   ├── TocExtractor.cs             # 정규식 기반 챕터/목차 비동기 추출기 (원본 바이트 개행 탐색 최적화)
+│   │   ├── DuplicateChapterRemover.cs  # 중복 회차 탐지(SHA-256 해시·Jaccard 유사도), 필수 백업 후 교체 및 복사본 저장기
 │   │   └── LocalStorageManager.cs      # 로컬 JSON 저장기 (최근 책 최대 20권 제한, File.Replace 원자적 저장, 창/폴더/탭/프리셋 저장)
 │   ├── Models/
 │   │   ├── BookRecord.cs               # BookRecord, WindowStateRecord(폴더·멀티탭 포함), HistoryData
@@ -49,8 +50,9 @@ SnapRead/
 │   └── Views/
 │       ├── BookTabSession.cs           # 개별 열린 파일 탭 세션 모델 (FastFileReader, AnchorOffset, PageMap, PageSpreadCache)
 │       ├── FolderLibraryWindow.xaml/.cs# 폴더 내 .txt 파일 목록·필터·하위 폴더 탐색 팝업 창 (Ctrl+L)
-│       ├── MainWindow.xaml / .cs       # 전체 너비 멀티 탭 바, 1단/2단 독서 화면, 단축키, 500ms 디바운스 자동 저장
+│       ├── MainWindow.xaml / .cs       # 전체 너비 멀티 탭 바, 1단/2단 독서 화면, 테마 설정 ▾ 서브 메뉴(F1~F3 통합), 단축키, 500ms 디바운스 자동 저장
 │       ├── SearchAndTocWindow.xaml/.cs # 목차(Ctrl+T) 및 본문 검색(Ctrl+F) 보조 창
+│       ├── DuplicateRemoverWindow.xaml/.cs # 중복 회차 검사·선택·백업 후 제거 및 복사본 저장 창
 │       ├── ThemeSettingsWindow.xaml/.cs# 수동 테마 설정 창 (색상 피커, HEX, 추천 팔레트, 글꼴/여백 실시간 미리보기)
 │       └── HelpWindow.xaml / .cs       # 프로그램 내장 간단 설명서 및 단축키 안내 창 (Ctrl+H)
 └── SnapRead.Tests/
@@ -118,7 +120,12 @@ SnapRead/
 }
 ```
 
-### 4.4. 예외 처리 및 안전한 종료 보장
+### 4.4. 중복 회차 삭제기 (`DuplicateChapterRemover.cs`)
+* **회차 경계 탐지:** 일반 회차 정규식(`제N장/화`, `N화`, `Chapter`, `프롤로그` 등)과 숫자 단독 줄 뒤 구분선(`* * *`, `===`, `---` 등)이 오는 형식을 함께 지원합니다.
+* **2단계 오탐 방지 탐지:** 본문 공백 정규화 SHA-256 해시 완전 일치(80자 이상)를 1차로 탐지하고, 동일 제목으로 묶인 회차 간 줄 단위 Jaccard 유사도 85% 이상을 2차로 탐지합니다.
+* **안전한 백업 교체 및 복사본 저장:** 현재 열린 문서 정리 시 탭 파일 핸들을 먼저 해제한 뒤 `원본명_백업.txt`(중복 시 타임스탬프 부여)를 생성하고 임시 파일을 통해 원본을 교체한 후 탭을 다시 엽니다. 원본 인코딩(`UTF-8`, `UTF-8 BOM`, `CP949`)과 줄바꿈을 그대로 유지합니다.
+
+### 4.5. 예외 처리 및 안전한 종료 보장
 * `App.xaml`에 `ShutdownMode="OnMainWindowClose"`를 설정하고, 보조 팝업 창(`SearchAndTocWindow`, `FolderLibraryWindow`)에 `_isForceClosing` 플래그를 두어 메인 창 종료 시 숨겨진 보조 창으로 인한 좀비 프로세스 잔류를 원천 차단했습니다.
 * `FastFileReader` 생성 실패 시 파일 핸들/MMF를 즉시 해제(`Dispose`)하고, 동시 해제 시 `ObjectDisposedException` 및 `AlignCp949Offset` 경계 초과를 방어합니다.
 * `LocalStorageManager`는 읽기 전용 폴더 실행 시에도 예외 없이 메모리 기본값으로 기동되며, `File.Replace`를 사용해 설정 파일을 안전하게 원자적 교체합니다.

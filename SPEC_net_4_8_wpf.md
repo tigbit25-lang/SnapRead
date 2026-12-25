@@ -1,6 +1,6 @@
 # SnapRead 개발 설계서 (C# .NET Framework 4.8 WPF)
 
-> **최종 갱신일:** 2026-12-25 (중복 회차 삭제 도구 및 백업 교체 기능 추가, `F1`~`F3` 프리셋을 `테마 설정 ▾` 서브 메뉴로 통합)
+> **최종 갱신일:** 2026-12-25 (단일 인스턴스 실행 제어, 설정·로그 파일 실행 파일 동일 폴더 저장 및 기존 `Data/` 자동 이관, `Release` 자동 코드 서명 반영)
 
 ## 1. 프로젝트 개요
 * **목표:** Windows 로컬 환경에서 수십~수백 MB의 대용량 텍스트(`.txt`) 파일을 지연 없이 즉시 열고, 종이책처럼 쾌적하게 읽을 수 있는 초경량 1인 전용 데스크톱 뷰어 구축
@@ -20,7 +20,7 @@
   * `System.Text.Encoding.UTF8` (BOM 및 앞부분 16KB 엄격 바이트 검증, 끝부분 불완전 멀티바이트 트림 포함)
   * `System.Text.Encoding.GetEncoding(949)` (한국어 완성형 CP949 / EUC-KR 기본 내장)
 * **텍스트 조판(페이지 분할):** `System.Windows.Media.FormattedText` + `LineStackingStrategy.BlockLineHeight`
-* **로컬 데이터 저장:** `System.Web.Script.Serialization.JavaScriptSerializer` (`System.Web.Extensions`) — `Data/history.json`, `Data/config.json` 원자적 저장(`.tmp` 교체)
+* **로컬 데이터 저장:** `System.Web.Script.Serialization.JavaScriptSerializer` (`System.Web.Extensions`) — 실행 파일과 동일 폴더의 `history.json`, `config.json` 원자적 저장(`.tmp` 교체)
 * **시스템 다이얼로그:** `System.Windows.Forms` (`FolderBrowserDialog`, `ColorDialog`)
 * **앱 아이콘:** 멀티 해상도(`16/32/48/64/128/256px`) 투명 배경의 하늘색 그라데이션 책 모양 `Assets/app.ico`
 
@@ -37,7 +37,7 @@ SnapRead/
 │   ├── SnapRead.csproj            # net48, UseWPF, ApplicationIcon, 외부 NuGet 0개
 │   ├── Assets/
 │   │   └── app.ico                     # 6개 해상도 멀티 레이어 전용 북리더 아이콘
-│   ├── App.xaml / App.xaml.cs          # ShutdownMode="OnMainWindowClose", CLI 인자 열기, 전역 예외 로그(Data/error.log)
+│   ├── App.xaml / App.xaml.cs          # ShutdownMode="OnMainWindowClose", 단일 인스턴스(Mutex+NamedPipe), CLI 인자 열기, 전역 예외 로그(error.log)
 │   ├── Core/
 │   │   ├── FastFileReader.cs           # MMF 단일 뷰 재사용 청크 로더, UTF-8/CP949 감지, 고속 UTF-8 바이트 매핑, 스트림 검색
 │   │   ├── PageEngine.cs               # FormattedText 기반 1단/2단 조판(단일 청크 공유), 기준점 고정 리플로우, 탭별 이전 페이지 LRU 캐시(PageSpreadCache)
@@ -80,10 +80,10 @@ SnapRead/
 * **2-Track 백그라운드 페이지 맵:** 현재 화면은 UI 스레드에서 즉시 렌더링하고, 전체 페이지 맵(`List<long>`) 및 진행률은 `Task.Run`으로 비동기 계산합니다(창 리사이즈 `150ms` 디바운스, 최소화 시 렌더링 생략).
 
 ### 4.3. 멀티 탭 · 폴더 라이브러리 · 로컬 영구 저장 (`LocalStorageManager.cs`)
-* 실행 파일 폴더의 `Data/history.json` 및 `Data/config.json`에 모든 상태를 저장합니다.
+* **실행 파일(`SnapRead.exe`)과 같은 폴더**의 `history.json` 및 `config.json`에 모든 상태를 저장합니다. (첫 실행 시 기존 `Data/` 하위 파일이 있으면 자동 복사·이관)
 * **히스토리 상한:** 최근 읽은 책 목록(`History.Books`)은 최신순 **최대 20권**(`MaxHistoryCount = 20`)까지만 보관합니다.
 * **자동 저장:** 페이지 이동·스크롤 시 `500ms` 디바운스 자동 저장, 설정·탭·폴더 변경 및 창 종료 시 즉시 저장을 수행합니다.
-* **저장 스키마 (`Data/history.json`):**
+* **저장 스키마 (`history.json`):**
 ```json
 {
   "Books": [
@@ -129,7 +129,7 @@ SnapRead/
 * `App.xaml`에 `ShutdownMode="OnMainWindowClose"`를 설정하고, 보조 팝업 창(`SearchAndTocWindow`, `FolderLibraryWindow`)에 `_isForceClosing` 플래그를 두어 메인 창 종료 시 숨겨진 보조 창으로 인한 좀비 프로세스 잔류를 원천 차단했습니다.
 * `FastFileReader` 생성 실패 시 파일 핸들/MMF를 즉시 해제(`Dispose`)하고, 동시 해제 시 `ObjectDisposedException` 및 `AlignCp949Offset` 경계 초과를 방어합니다.
 * `LocalStorageManager`는 읽기 전용 폴더 실행 시에도 예외 없이 메모리 기본값으로 기동되며, `File.Replace`를 사용해 설정 파일을 안전하게 원자적 교체합니다.
-* `MainWindow.RenderCurrentSpread`는 예기치 않은 I/O 오류 발생 시 토스트 알림과 로그 기록으로 안전하게 복구하며, `DispatcherUnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException` 전역 예외를 `Data/error.log`에 자동 기록합니다.
+* `MainWindow.RenderCurrentSpread`는 예기치 않은 I/O 오류 발생 시 토스트 알림과 로그 기록으로 안전하게 복구하며, `DispatcherUnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException` 전역 예외를 `error.log`에 자동 기록합니다.
 
 ---
 

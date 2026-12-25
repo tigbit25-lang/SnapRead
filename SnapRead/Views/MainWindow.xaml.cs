@@ -2072,6 +2072,23 @@ namespace SnapRead.Views
             OpenHelpWindow();
         }
 
+        public void ActivateFromExternalInstance(string filePath)
+        {
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+            Activate();
+            Topmost = true;
+            Topmost = false;
+            Focus();
+
+            if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+            {
+                OpenBookInTab(filePath, activate: true, saveState: true);
+            }
+        }
+
         private void OpenHelpWindow()
         {
             var dlg = new HelpWindow

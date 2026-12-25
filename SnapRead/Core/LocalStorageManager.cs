@@ -27,8 +27,9 @@ namespace SnapRead.Core
 
         public LocalStorageManager(string customDataDir = null)
         {
-            _dataDir = string.IsNullOrWhiteSpace(customDataDir)
-                ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data")
+            bool useDefaultDir = string.IsNullOrWhiteSpace(customDataDir);
+            _dataDir = useDefaultDir
+                ? AppDomain.CurrentDomain.BaseDirectory
                 : customDataDir;
 
             _historyPath = Path.Combine(_dataDir, "history.json");
@@ -42,12 +43,29 @@ namespace SnapRead.Core
             try
             {
                 Directory.CreateDirectory(_dataDir);
+                if (useDefaultDir)
+                {
+                    MigrateLegacyFile("history.json", _historyPath);
+                    MigrateLegacyFile("config.json", _configPath);
+                }
             }
             catch
             {
                 // Ignore if running from a read-only directory; in-memory defaults will still work
             }
             LoadAll();
+        }
+
+        private void MigrateLegacyFile(string fileName, string targetPath)
+        {
+            if (File.Exists(targetPath))
+                return;
+
+            string legacyPath = Path.Combine(_dataDir, "Data", fileName);
+            if (File.Exists(legacyPath))
+            {
+                File.Copy(legacyPath, targetPath, overwrite: false);
+            }
         }
 
         public void LoadAll()

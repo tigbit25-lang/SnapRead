@@ -23,4 +23,8 @@
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
+  <Target Name="CodeSign" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and Exists('$(MSBuildThisFileDirectory)..\..\Cert\3_SignFile.bat')">
+    <Exec Command="call &quot;$(MSBuildThisFileDirectory)..\..\Cert\3_SignFile.bat&quot; &quot;$(TargetPath)&quot; /nopause" />
+  </Target>
+
 </Project>

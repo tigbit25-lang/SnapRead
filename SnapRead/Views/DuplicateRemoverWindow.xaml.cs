@@ -16,17 +16,23 @@ namespace SnapRead.Views
         private readonly ObservableCollection<DuplicateChapterItem> _items = new ObservableCollection<DuplicateChapterItem>();
         private readonly Action<string> _openFileInTab;
         private readonly Action<string> _releaseFileHandle;
+        private readonly Action<string> _resetBookHistory;
         private readonly bool _autoScanOnLoad;
 
         private DuplicateScanResult _scanResult;
         private CancellationTokenSource _cts;
         private bool _isBusy;
 
-        public DuplicateRemoverWindow(string initialFilePath, Action<string> openFileInTab, Action<string> releaseFileHandle = null)
+        public DuplicateRemoverWindow(
+            string initialFilePath,
+            Action<string> openFileInTab,
+            Action<string> releaseFileHandle = null,
+            Action<string> resetBookHistory = null)
         {
             InitializeComponent();
             _openFileInTab = openFileInTab;
             _releaseFileHandle = releaseFileHandle;
+            _resetBookHistory = resetBookHistory;
             DuplicatesListView.ItemsSource = _items;
 
             if (!string.IsNullOrWhiteSpace(initialFilePath) && File.Exists(initialFilePath))
@@ -169,6 +175,11 @@ namespace SnapRead.Views
                     saved.RemovedChapters,
                     saved.RemovedLines,
                     Path.GetFileName(saved.BackupPath));
+
+                if (_resetBookHistory != null)
+                {
+                    _resetBookHistory(saved.OutputPath);
+                }
 
                 if (_openFileInTab != null)
                 {

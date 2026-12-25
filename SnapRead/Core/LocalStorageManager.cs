@@ -207,14 +207,31 @@ namespace SnapRead.Core
                     record.FileName = reader.FileName;
                     record.LastKnownPath = reader.FilePath;
                     record.TotalBytes = reader.TotalBytes;
-                    if (record.AnchorOffset > reader.TotalBytes)
+                    if (record.AnchorOffset >= reader.TotalBytes)
                     {
-                        record.AnchorOffset = Math.Max(reader.ContentStartOffset, reader.TotalBytes);
+                        record.AnchorOffset = reader.ContentStartOffset;
                     }
                 }
 
                 History.WindowState.LastOpenedBookId = record.BookId;
                 return record;
+            }
+        }
+
+        /// <summary>
+        /// 파일 내용이 크게 변경(예: 중복 회차 삭제)된 경우 이전 오프셋 기록이 남지 않도록 경로 기준 히스토리를 제거합니다.
+        /// </summary>
+        public void RemoveBookByPath(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return;
+
+            string fullPath = Path.GetFullPath(filePath);
+            lock (_ioLock)
+            {
+                History.Books.RemoveAll(b =>
+                    !string.IsNullOrEmpty(b.LastKnownPath) &&
+                    string.Equals(Path.GetFullPath(b.LastKnownPath), fullPath, StringComparison.OrdinalIgnoreCase));
             }
         }
 

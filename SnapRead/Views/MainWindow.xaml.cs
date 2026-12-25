@@ -1175,6 +1175,17 @@ namespace SnapRead.Views
                 return;
             }
 
+            if (next <= ActiveAnchorOffset)
+            {
+                long fallback = _pageEngine.CalculateNextLineOffset(ActiveReader, ActiveAnchorOffset, BuildLayoutSettings());
+                if (fallback <= ActiveAnchorOffset || fallback >= ActiveReader.TotalBytes)
+                {
+                    ShowToast("마지막 페이지입니다.");
+                    return;
+                }
+                next = fallback;
+            }
+
             ActiveAnchorOffset = next;
             RenderCurrentSpread(rebuildPageMap: false);
         }
@@ -2039,6 +2050,11 @@ namespace SnapRead.Views
                     {
                         CloseTab(tab);
                     }
+                },
+                path =>
+                {
+                    _storage.RemoveBookByPath(path);
+                    _storage.SaveHistory();
                 })
             {
                 Owner = this

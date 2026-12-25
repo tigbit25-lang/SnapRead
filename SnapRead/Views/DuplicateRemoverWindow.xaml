@@ -1,0 +1,137 @@
+<Window x:Class="SnapRead.Views.DuplicateRemoverWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="중복 회차 삭제"
+        Icon="pack://application:,,,/SnapRead;component/Assets/app.ico"
+        Width="720" Height="560"
+        MinWidth="560" MinHeight="420"
+        Background="{DynamicResource AppBackgroundBrush}"
+        FontFamily="Segoe UI"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Closing="Window_Closing"
+        Loaded="Window_Loaded">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- File selection -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrushToken}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="원본 파일"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBox x:Name="SourcePathBox"
+                         Grid.Column="1"
+                         Padding="8,5"
+                         VerticalContentAlignment="Center"
+                         IsReadOnly="True"/>
+                <Button x:Name="BrowseButton"
+                        Grid.Column="2"
+                        Content="파일 선택"
+                        Padding="12,5"
+                        Margin="8,0,0,0"
+                        Click="BrowseButton_Click"/>
+                <Button x:Name="ScanButton"
+                        Grid.Column="3"
+                        Content="중복 검사"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="14,5"
+                        Margin="8,0,0,0"
+                        Click="ScanButton_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Summary & bulk select -->
+        <DockPanel Grid.Row="1" Margin="2,0,2,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SelectAllButton" Content="전체 선택" Padding="10,3" Margin="0,0,6,0" Click="SelectAllButton_Click"/>
+                <Button x:Name="ClearAllButton" Content="전체 해제" Padding="10,3" Click="ClearAllButton_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="StatusText"
+                       VerticalAlignment="Center"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="현재 문서를 검사하고, 원본 백업 파일 생성 후 중복 회차를 삭제합니다."/>
+        </DockPanel>
+
+        <!-- Duplicate chapter list -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrushToken}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="2">
+            <ListView x:Name="DuplicatesListView"
+                      Background="Transparent"
+                      BorderThickness="0">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="삭제" Width="48">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"
+                                              Click="ItemCheckBox_Click"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="회차" Width="110" DisplayMemberBinding="{Binding Title}"/>
+                        <GridViewColumn Header="구분" Width="80" DisplayMemberBinding="{Binding MatchType}"/>
+                        <GridViewColumn Header="유사도" Width="76" DisplayMemberBinding="{Binding SimilarityDisplay}"/>
+                        <GridViewColumn Header="삭제 줄 수" Width="86" DisplayMemberBinding="{Binding LineCountDisplay}"/>
+                        <GridViewColumn Header="위치 (원본 ↔ 중복)" Width="240" DisplayMemberBinding="{Binding LinesDisplay}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Border>
+
+        <!-- Footer actions -->
+        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+            <CheckBox x:Name="OpenAfterSaveCheck"
+                      DockPanel.Dock="Left"
+                      Content="저장 후 새 탭으로 열기"
+                      IsChecked="True"
+                      VerticalAlignment="Center"
+                      Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ApplyWithBackupButton"
+                        Content="백업 후 중복 제거"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="16,6"
+                        Margin="0,0,8,0"
+                        IsEnabled="False"
+                        Click="ApplyWithBackupButton_Click"/>
+                <Button x:Name="SaveCopyButton"
+                        Content="복사본으로 저장"
+                        Padding="14,6"
+                        Margin="0,0,8,0"
+                        IsEnabled="False"
+                        Click="SaveCopyButton_Click"/>
+                <Button x:Name="CloseButton"
+                        Content="닫기"
+                        Padding="14,6"
+                        Click="CloseButton_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

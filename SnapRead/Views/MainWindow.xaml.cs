@@ -1301,6 +1301,7 @@ namespace SnapRead.Views
             ThemeSettingsButton.Foreground = fg;
             TocButton.Foreground = fg;
             SearchButton.Foreground = fg;
+            DedupButton.Foreground = fg;
             FullscreenButton.Foreground = fg;
             HelpButton.Foreground = fg;
             CompressBlankLinesCheck.Foreground = fg;
@@ -1311,14 +1312,6 @@ namespace SnapRead.Views
             ToastStatusText.Foreground = fg;
             PageProgressStatus.Foreground = subFg;
             FontSizeStatus.Foreground = subFg;
-
-            Button[] presetButtons = { Preset1Button, Preset2Button, Preset3Button };
-            for (int i = 0; i < presetButtons.Length; i++)
-            {
-                presetButtons[i].Foreground = fg;
-                presetButtons[i].BorderBrush = (i == _activePresetIndex) ? borderBrush : Brushes.Transparent;
-                presetButtons[i].FontWeight = (i == _activePresetIndex) ? FontWeights.Bold : FontWeights.Normal;
-            }
         }
 
         private void ToggleFullscreen()
@@ -1858,19 +1851,41 @@ namespace SnapRead.Views
             ShowToast(ColumnModeButton.Content.ToString());
         }
 
-        private void PresetButton_Click(object sender, RoutedEventArgs e)
-        {
-            var btn = sender as Button;
-            int idx;
-            if (btn != null && int.TryParse(btn.Tag as string, out idx))
-            {
-                ApplyPreset(idx, rerender: true);
-            }
-        }
-
         private void ThemeSettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            OpenThemeSettings();
+            ThemePresetMenu.Items.Clear();
+
+            string[] labels =
+            {
+                "F1 - 밝은 주간",
+                "F2 - 다크 야간",
+                "F3 - 밝은 고대비 큰글씨"
+            };
+
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int presetIdx = i;
+                var item = new MenuItem
+                {
+                    Header = labels[i],
+                    IsCheckable = true,
+                    IsChecked = (_activePresetIndex == presetIdx)
+                };
+                item.Click += (s, args) => ApplyPreset(presetIdx, rerender: true);
+                ThemePresetMenu.Items.Add(item);
+            }
+
+            ThemePresetMenu.Items.Add(new Separator());
+
+            var detailItem = new MenuItem
+            {
+                Header = "테마 상세 설정 (Ctrl+,)..."
+            };
+            detailItem.Click += (s, args) => OpenThemeSettings();
+            ThemePresetMenu.Items.Add(detailItem);
+
+            ThemePresetMenu.PlacementTarget = ThemeSettingsButton;
+            ThemePresetMenu.IsOpen = true;
         }
 
         private void OpenThemeSettings()
@@ -2003,6 +2018,32 @@ namespace SnapRead.Views
         private void SearchButton_Click(object sender, RoutedEventArgs e)
         {
             OpenToolWindow(1);
+        }
+
+        private void DedupButton_Click(object sender, RoutedEventArgs e)
+        {
+            string currentPath = ActiveReader != null ? ActiveReader.FilePath : null;
+            var dlg = new DuplicateRemoverWindow(
+                currentPath,
+                path =>
+                {
+                    OpenBookInTab(path, activate: true, saveState: true);
+                },
+                path =>
+                {
+                    var matchingTabs = _tabs
+                        .Where(t => t.Reader != null &&
+                                    string.Equals(Path.GetFullPath(t.Reader.FilePath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    foreach (var tab in matchingTabs)
+                    {
+                        CloseTab(tab);
+                    }
+                })
+            {
+                Owner = this
+            };
+            dlg.ShowDialog();
         }
 
         private void FullscreenButton_Click(object sender, RoutedEventArgs e)

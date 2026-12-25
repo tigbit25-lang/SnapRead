@@ -51,10 +51,11 @@
 
                     <Border Width="1" Height="16" Background="#30808080" Margin="8,0"/>
 
-                    <Button x:Name="Preset1Button" Content="F1" Style="{StaticResource ToolbarButtonStyle}" ToolTip="밝은 주간 (F1)" Click="PresetButton_Click" Tag="0"/>
-                    <Button x:Name="Preset2Button" Content="F2" Style="{StaticResource ToolbarButtonStyle}" ToolTip="다크 야간 (F2)" Click="PresetButton_Click" Tag="1"/>
-                    <Button x:Name="Preset3Button" Content="F3" Style="{StaticResource ToolbarButtonStyle}" ToolTip="밝은 고대비 큰글씨 (F3)" Click="PresetButton_Click" Tag="2"/>
-                    <Button x:Name="ThemeSettingsButton" Content="테마 설정" Style="{StaticResource ToolbarButtonStyle}" ToolTip="배경색·글자색·글꼴·여백 수동 지정 (Ctrl+,)" Click="ThemeSettingsButton_Click"/>
+                    <Button x:Name="ThemeSettingsButton" Content="테마 설정 ▾" Style="{StaticResource ToolbarButtonStyle}" ToolTip="프리셋(F1~F3) 선택 및 테마 상세 설정 (Ctrl+,)" Click="ThemeSettingsButton_Click">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="ThemePresetMenu"/>
+                        </Button.ContextMenu>
+                    </Button>
                 </StackPanel>
 
                 <!-- Right group: Filters & Tools -->
@@ -87,6 +88,7 @@
 
                     <Button x:Name="TocButton" Content="목차" Style="{StaticResource ToolbarButtonStyle}" ToolTip="목차 보기 (Ctrl+T)" Click="TocButton_Click"/>
                     <Button x:Name="SearchButton" Content="검색" Style="{StaticResource ToolbarButtonStyle}" ToolTip="본문 검색 (Ctrl+F)" Click="SearchButton_Click"/>
+                    <Button x:Name="DedupButton" Content="중복 제거" Style="{StaticResource ToolbarButtonStyle}" ToolTip="소설 내 중복 회차를 찾아 별도 복사본으로 저장" Click="DedupButton_Click"/>
                     <Button x:Name="FullscreenButton" Content="전체화면" Style="{StaticResource ToolbarButtonStyle}" ToolTip="몰입형 전체화면 (F11 / Esc)" Click="FullscreenButton_Click"/>
                     <Button x:Name="HelpButton" Content="?" Style="{StaticResource ToolbarButtonStyle}" FontWeight="Bold" ToolTip="간단 설명서 (Ctrl+H)" Click="HelpButton_Click"/>
                 </StackPanel>
